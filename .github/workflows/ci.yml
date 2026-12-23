@@ -21,6 +21,6 @@ jobs:
       - name: Ruff format check
         run: ruff format --check .
       - name: Tests
-        run: pytest -q
+        run: PYTHONPATH=. pytest -q
       - name: Synthetic demo
         run: python src/demo_synthetic.py
