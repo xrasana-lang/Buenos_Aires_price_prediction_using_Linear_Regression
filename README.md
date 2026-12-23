@@ -2,6 +2,10 @@
 
 An end-to-end supervised-learning project that estimates Buenos Aires apartment sale prices from property size and location features.
 
+**Headline result:** Lasso cuts test RMSE by approximately 39.5% versus the mean baseline, reaches R² 0.63, and gets most of its gain from location features. This result uses one fixed 80/20 split with `random_state=42`.
+
+![Lasso predicted versus actual prices](reports/figures/lasso_predicted_vs_actual.png)
+
 The project follows a reproducible modelling workflow: inspect and clean the source data, engineer features, establish a baseline, compare linear and regularised regression models, evaluate on the same held-out test set, and document the limits of the resulting predictions.
 
 ## Business question
@@ -34,6 +38,8 @@ The workflow is:
 7. Evaluate all candidates on the same held-out test set and inspect residual behaviour.
 
 ## Final result
+
+![Price versus surface area](reports/figures/price_vs_surface.png)
 
 The final recommendation is Lasso regression with `alpha=100`. It is not materially more accurate than Ridge or unregularised linear regression, but it provides a compact and interpretable model while retaining 51 of 59 encoded features.
 
@@ -74,22 +80,47 @@ The five raw CSV files were provided as course materials and are not redistribut
 
 The preprocessing pipeline is also available in `src/wrangle.py`. Processed data is generated under `data/processed/` and is intentionally git-ignored.
 
+## Tests, synthetic demo, and CI
+
+The repository includes unit and end-to-end tests for the wrangling pipeline. Run them with:
+
+```bash
+pytest -q
+```
+
+A small, clearly labelled fictional dataset exercises the same cleaning flow and trains Linear, Ridge, and Lasso models with train-only preprocessing. Run it from the repository root with:
+
+```bash
+python src/demo_synthetic.py
+```
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs Ruff linting, Ruff format checks, the test suite, and the synthetic demo on Python 3.12. Dependabot checks pip dependencies weekly.
+
 ## Repository structure
 
 ```text
 .
+├── .github/
+│   ├── dependabot.yml        # weekly pip update checks
+│   └── workflows/ci.yml      # lint, format, tests, and demo
 ├── data/
-│   ├── raw/                 # source CSVs; not committed
-│   └── processed/           # generated intermediate data; not committed
+│   ├── raw/                  # source CSVs; not committed
+│   └── processed/            # generated intermediate data; not committed
 ├── notebooks/
 │   ├── 2.1_data_loading_cleaning_feature_engineering.ipynb
 │   ├── 2.2_baseline_and_linear_regression.ipynb
 │   ├── 2.3_ridge_and_lasso_regularization.ipynb
 │   └── 2.4_model_selection.ipynb
 ├── reports/
-│   └── figures/             # saved diagnostic charts
+│   └── figures/              # saved diagnostic charts
 ├── src/
-│   └── wrangle.py           # reusable cleaning pipeline
+│   ├── __init__.py           # package marker
+│   ├── demo_synthetic.py     # fast synthetic modelling demo
+│   └── wrangle.py            # reusable cleaning pipeline
+├── tests/
+│   ├── test_demo_synthetic.py
+│   └── test_wrangle.py
+├── LICENSE
 ├── pyproject.toml
 ├── uv.lock
 └── README.md

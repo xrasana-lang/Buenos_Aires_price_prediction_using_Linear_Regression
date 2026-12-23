@@ -1,14 +1,22 @@
-import numpy as np
-import pandas as pd
 from glob import glob
 
+import pandas as pd
 
 DROP_COLS = [
-    "lat-lon", "place_with_parent_names",
-    "floor", "expenses", "rooms", "price",
-    "price_aprox_local_currency", "price_usd_per_m2",
-    "price_per_m2", "operation", "property_type", "currency",
-    "properati_url", "surface_total_in_m2",
+    "lat-lon",
+    "place_with_parent_names",
+    "floor",
+    "expenses",
+    "rooms",
+    "price",
+    "price_aprox_local_currency",
+    "price_usd_per_m2",
+    "price_per_m2",
+    "operation",
+    "property_type",
+    "currency",
+    "properati_url",
+    "surface_total_in_m2",
 ]
 
 
@@ -22,8 +30,11 @@ def merged_files(pattern):
 
 def filter_df(data):
     return (
-        data
-        .loc[lambda x: x["place_with_parent_names"].str.contains("Capital Federal", na=False)]
+        data.loc[
+            lambda x: x["place_with_parent_names"].str.contains(
+                "Capital Federal", na=False
+            )
+        ]
         .query('property_type == "apartment"')
         .query("price_aprox_usd < 400_000")
     )
@@ -42,7 +53,9 @@ def modify_cols(data):
     return data.assign(
         lat=lambda x: x["lat-lon"].str.split(",", expand=True)[0].astype(float),
         lon=lambda x: x["lat-lon"].str.split(",", expand=True)[1].astype(float),
-        neighborhood=lambda x: x["place_with_parent_names"].str.split("|", expand=True)[3],
+        neighborhood=lambda x: x["place_with_parent_names"].str.split("|", expand=True)[
+            3
+        ],
     )
 
 
